@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinterest Image Downloader</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 40px;
+            width: 520px;
+            max-width: 94vw;
+            box-shadow: 0 20px 60px rgba(0,0,0,.5);
+            border: 1px solid #2a2a4a;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+        h1 span { color: #e74c3c; }
+        .sub { font-size: 13px; color: #888; margin-bottom: 24px; }
+        label { font-size: 13px; font-weight: 500; color: #aaa; display: block; margin-bottom: 6px; }
+        .input-group { display: flex; gap: 8px; }
+        input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            background: #12122a;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: .2s;
+        }
+        input:focus { border-color: #e74c3c; }
+        input::placeholder { color: #555; }
+        button {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: none;
+            background: #e74c3c;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+            white-space: nowrap;
+        }
+        button:hover { background: #c0392b; transform: translateY(-1px); }
+        button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+        .preview {
+            margin-top: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #12122a;
+            display: none;
+            border: 1px solid #2a2a4a;
+        }
+        .preview img {
+            width: 100%;
+            display: block;
+            max-height: 380px;
+            object-fit: contain;
+            background: #0a0a18;
+            transition: transform .25s;
+        }
+        .preview .img-wrap {
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a18;
+            min-height: 80px;
+        }
+        .preview .img-wrap img {
+            max-height: 380px;
+        }
+        .rotate-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-top: 1px solid #222;
+        }
+        .rotate-row .rot-label { font-size: 12px; color: #666; margin-right: 4px; }
+        .rotate-row .rot-btn {
+            background: #1e1e3a;
+            color: #aaa;
+            border: 1px solid #333;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+            line-height: 1.4;
+        }
+        .rotate-row .rot-btn:hover { background: #2d2d5e; color: #fff; border-color: #555; }
+        .rotate-row .rot-btn.active { background: #2d2d5e; color: #e74c3c; border-color: #e74c3c; }
+        .rotate-row .rot-angle { font-size: 12px; color: #888; margin-left: auto; }
+        .info {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .info .size { font-size: 12px; color: #888; }
+        .info .res { font-size: 12px; color: #4caf50; font-weight: 600; }
+        .dl-btn { background: #2d2d5e; padding: 8px 16px; font-size: 13px; }
+        .dl-btn:hover { background: #3d3d7e; }
+        .name-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px 12px;
+            border-top: 1px solid #222;
+        }
+        .name-label { font-size: 12px; color: #666; white-space: nowrap; }
+        .name-row input {
+            flex: 1;
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: #12122a;
+            color: #ddd;
+            font-size: 13px;
+            outline: none;
+            min-width: 0;
+        }
+        .name-row input:focus { border-color: #e74c3c; }
+        .name-ext { font-size: 13px; color: #888; font-weight: 500; }
+        .error {
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #2a1018;
+            border: 1px solid #4a1a28;
+            border-radius: 10px;
+            color: #e74c3c;
+            font-size: 13px;
+            display: none;
+        }
+        .footer { margin-top: 20px; text-align: center; font-size: 12px; color: #444; }
+        .examples { margin-top: 14px; font-size: 12px; color: #555; }
+        .examples code {
+            color: #888;
+            background: #12122a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: .2s;
+            word-break: break-all;
+        }
+        .examples code:hover { color: #e74c3c; background: #1a1a3a; }
+        .status { font-size: 12px; color: #888; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pinterest <span>Downloader</span></h1>
+        <p class="sub">Download Pinterest images at the highest resolution</p>
+
+        <label for="url">Paste a Pinterest image URL</label>
+        <div class="input-group">
+            <input type="url" id="url" placeholder="https://i.pinimg.com/..." autofocus>
+            <button id="fetchBtn">Load</button>
+        </div>
+
+        <div class="examples">
+            Try: <code>https://i.pinimg.com/474x/ee/ab/c7/eeabc7faa9d0beeca8bb7cdb934aebd8.jpg</code>
+        </div>
+
+        <div class="preview" id="preview">
+            <div class="img-wrap">
+                <img id="previewImg" src="" alt="Preview">
+            </div>
+            <div class="info">
+                <div>
+                    <div class="res" id="resolution">-</div>
+                    <div class="size" id="fileSize">-</div>
+                </div>
+                <button class="dl-btn" id="downloadBtn">Download</button>
+            </div>
+            <div class="rotate-row">
+                <span class="rot-label">Rotate:</span>
+                <button class="rot-btn" id="rotLeft" title="Rotate left 90\u00b0">&#x21BA;</button>
+                <button class="rot-btn" id="rotRight" title="Rotate right 90\u00b0">&#x21BB;</button>
+                <button class="rot-btn" id="rotReset" title="Reset rotation">&#x21C9;</button>
+                <span class="rot-angle" id="rotAngle">0&deg;</span>
+            </div>
+            <div class="name-row">
+                <span class="name-label">Save as:</span>
+                <input type="text" id="fileName" value="pinterest_image">
+                <span class="name-ext">.png</span>
+            </div>
+        </div>
+
+        <div class="error" id="error"></div>
+        <div class="status" id="status"></div>
+        <div class="footer">Downloads at original resolution in PNG format</div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('url');
+        const fetchBtn = document.getElementById('fetchBtn');
+        const preview = document.getElementById('preview');
+        const previewImg = document.getElementById('previewImg');
+        const resolution = document.getElementById('resolution');
+        const fileSize = document.getElementById('fileSize');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorDiv = document.getElementById('error');
+        const status = document.getElementById('status');
+        const fileNameInput = document.getElementById('fileName');
+        const rotLeft = document.getElementById('rotLeft');
+        const rotRight = document.getElementById('rotRight');
+        const rotReset = document.getElementById('rotReset');
+        const rotAngle = document.getElementById('rotAngle');
+
+        let currentUrl = '';
+        let rotation = 0;
+
+        function setRotation(deg) {
+            rotation = ((deg % 360) + 360) % 360;
+            previewImg.style.transform = `rotate(${rotation}deg)`;
+            rotAngle.textContent = rotation + '\u00b0';
+        }
+
+        function resetRotation() { setRotation(0); }
+
+        function setStatus(msg) { status.textContent = msg; status.style.display = 'block'; }
+        function hideStatus() { status.style.display = 'none'; }
+        function showError(msg) { errorDiv.textContent = msg; errorDiv.style.display = msg ? 'block' : 'none'; if (msg) preview.style.display = 'none'; }
+
+        function toOriginals(url) {
+            if (!url.includes('i.pinimg.com')) return url;
+            if (url.includes('/originals/')) return url;
+            return url.replace(/\/\w+(\/[^?]+)/, '/originals$1');
+        }
+
+        function getFilename() {
+            const name = fileNameInput.value.trim() || 'pinterest_image';
+            return name.replace(/[^a-zA-Z0-9_-]/g, '_') + '.png';
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return null;
+            const u = ['B', 'KB', 'MB'];
+            let i = 0, s = bytes;
+            while (s >= 1024 && i < 2) { s /= 1024; i++; }
+            return s.toFixed(1) + ' ' + u[i];
+        }
+
+        function showPreview(src) {
+            currentUrl = src;
+            previewImg.src = src;
+            preview.style.display = 'block';
+            resolution.textContent = 'Loading...';
+            fileSize.textContent = '';
+
+            previewImg.onload = () => {
+                resolution.textContent = previewImg.naturalWidth + ' \u00d7 ' + previewImg.naturalHeight + ' px';
+                fileSize.textContent = previewImg.naturalWidth > 1000 ? 'High resolution' : 'Standard';
+                hideStatus();
+            };
+            previewImg.onerror = () => {
+                resolution.textContent = 'Load failed';
+            };
+        }
+
+        async function loadImage(url) {
+            showError('');
+            preview.style.display = 'none';
+            setStatus('Loading...');
+            fetchBtn.disabled = true;
+
+            const origUrl = toOriginals(url);
+            let loaded = false;
+
+            // Try originals first
+            previewImg.src = origUrl;
+            try {
+                await new Promise((resolve, reject) => {
+                    previewImg.onload = resolve;
+                    previewImg.onerror = reject;
+                    if (previewImg.complete && previewImg.naturalWidth) resolve();
+                });
+                currentUrl = origUrl;
+                loaded = true;
+            } catch {
+                // Fallback: try various sizes
+                const sizes = ['1200x', '736x', '564x', '474x', '236x'];
+                for (const s of sizes) {
+                    const fallback = url.replace(/\/\w+(\/[^?]+)/, '/' + s + '$1');
+                    try {
+                        await new Promise((resolve, reject) => {
+                            previewImg.onload = () => { currentUrl = fallback; resolve(); };
+                            previewImg.onerror = reject;
+                            previewImg.src = fallback;
+                        });
+                        loaded = true;
+                        break;
+                    } catch {}
+                }
+                // Final fallback: try original URL as-is
+                if (!loaded && url !== origUrl) {
+                    try {
+                        await new Promise((resolve, reject) => {
+                            previewImg.onload = () => { currentUrl = url; resolve(); };
+                            previewImg.onerror = reject;
+                            previewImg.src = url;
+                        });
+                        loaded = true;
+                    } catch {}
+                }
+            }
+
+            fetchBtn.disabled = false;
+
+            if (loaded) {
+                preview.style.display = 'block';
+                resolution.textContent = (previewImg.naturalWidth || '?') + ' \u00d7 ' + (previewImg.naturalHeight || '?') + ' px';
+                fileSize.textContent = previewImg.naturalWidth > 1000 ? 'High resolution' : 'Standard';
+                hideStatus();
+                // Try to get content-length via proxy
+                try {
+                    const headUrl = `https://wsrv.nl/?url=${encodeURIComponent(currentUrl)}&output=png`;
+                    const r = await fetch(headUrl, { method: 'HEAD', signal: AbortSignal.timeout(5000) });
+                    if (r.ok) {
+                        const cl = r.headers.get('content-length');
+                        if (cl) fileSize.textContent = formatSize(parseInt(cl));
+                    }
+                } catch {}
+            } else {
+                showError('Could not load this image. Check the URL or try a different Pinterest image.');
+                hideStatus();
+            }
+        }
+
+        async function downloadFile() {
+            if (!currentUrl) return;
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = 'Downloading...';
+
+            let url = `https://wsrv.nl/?url=${encodeURIComponent(currentUrl)}&output=png`;
+            if (rotation !== 0) url += `&or=${rotation}`;
+
+            try {
+                const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+                if (r.ok) {
+                    const blob = await r.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = getFilename();
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                    downloadBtn.disabled = false;
+                    downloadBtn.textContent = 'Download';
+                    return;
+                }
+            } catch {}
+
+            downloadBtn.disabled = false;
+            downloadBtn.textContent = 'Download';
+            window.open(currentUrl, '_blank');
+        }
+
+        rotLeft.addEventListener('click', () => setRotation(rotation - 90));
+        rotRight.addEventListener('click', () => setRotation(rotation + 90));
+        rotReset.addEventListener('click', resetRotation);
+
+        fetchBtn.addEventListener('click', () => {
+            const url = urlInput.value.trim();
+            if (!url) { showError('Paste a Pinterest image URL first.'); return; }
+            if (!url.startsWith('http')) { showError('URL must start with http:// or https://'); return; }
+            resetRotation();
+            loadImage(url);
+        });
+
+        urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') fetchBtn.click(); });
+        downloadBtn.addEventListener('click', downloadFile);
+
+        document.querySelectorAll('.examples code').forEach(el => {
+            el.addEventListener('click', () => {
+                urlInput.value = el.textContent;
+                fetchBtn.click();
+            });
+        });
+    </script>
+</body>
+</html>
